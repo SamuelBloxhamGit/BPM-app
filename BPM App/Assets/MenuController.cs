@@ -1,0 +1,205 @@
+using RDG;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class MenuController : MonoBehaviour
+{
+
+
+    float taps = 0;
+
+    float totalTime = 15;
+
+    float time = 0;
+
+    bool isCounting = false;
+
+    [SerializeField]
+    TMP_Text countdownText;
+
+    [SerializeField]
+    TMP_Text BPMText;
+
+    [SerializeField]
+    TMP_Text tapsText;
+
+    [SerializeField]
+    TMP_Text tapButtonText;
+
+    [SerializeField]
+    Button tapButton;
+
+    [SerializeField]
+    Image[] timeTypeButtons;
+
+
+    [SerializeField]
+    Toggle vibrationToggle;
+
+
+    [SerializeField]
+    GameObject bottomBar;
+
+    [SerializeField]
+    GameObject resetButton;
+
+    [SerializeField]
+    GameObject infoScreen;
+
+
+    private void Start()
+    {
+        switch (PlayerPrefs.GetInt("vibration"))
+        {
+            case 0:
+                vibrationToggle.isOn = true;
+                break;
+            case 1:
+                vibrationToggle.isOn = false;
+                break;
+            default:
+                break;
+        }
+    }
+
+    public void ToggleInfoScreen(bool screenEnable)
+    {
+        infoScreen.SetActive(screenEnable);
+    }
+
+    public void UpdateVibration()
+    {
+        if (vibrationToggle.isOn == true)
+        {
+            PlayerPrefs.SetInt("vibration", 0);
+        }
+        else
+        {
+            PlayerPrefs.SetInt("vibration", 1);
+        }
+    }
+
+
+    public void ChangeTimeType(int newTimeType)
+    {
+
+        if (isCounting)
+            return;
+
+        foreach (Image image in timeTypeButtons)
+        {
+            image.enabled = false;
+        }
+
+        timeTypeButtons[newTimeType].enabled = true;
+
+        switch (newTimeType)
+        {
+            case 0:
+                totalTime = 15;
+                break;
+            case 1:
+                totalTime = 30;
+                break;
+            case 2:
+                totalTime = 60;
+                break;
+
+            default:
+                break;
+        }
+    }
+
+
+    public void TapButtonPressed()
+    {
+        if (isCounting == false)
+        {
+            isCounting = true;
+            time = totalTime;
+            tapButtonText.text = "Tap Here";
+            AddTap(1);
+            resetButton.SetActive(true);
+            bottomBar.SetActive(false);
+        }
+        else
+        {
+            AddTap(1);
+        }
+    }
+
+    private void CountdownEnded()
+    {
+        isCounting = false;
+
+        tapButton.interactable = false;
+
+        print(taps + " : " + totalTime);
+
+        BPMText.text = string.Format("Average BPM: {0:#0.##}", ((taps / totalTime) * 60f));
+
+        countdownText.text = "Time: 0";
+        taps = 0;
+
+        tapButtonText.text = "";
+
+    }
+
+    public void ResetTapButton()
+    {
+        isCounting = false;
+
+        resetButton.SetActive(false);
+
+        bottomBar.SetActive(true);
+
+        tapButtonText.text = "Tap To Start";
+
+        tapButton.interactable = true;
+
+        countdownText.text = "Time: 0";
+        taps = 0;
+
+    }
+
+
+    public void AddTap(int increment)
+    {
+        taps += increment;
+        tapsText.text = "Taps: " + taps.ToString();
+
+        if (vibrationToggle.isOn) Vibration.Vibrate(20, 100);
+    }
+
+    int fakeTime = 0;
+
+    // Update is called once per frame
+    void Update()
+    {
+
+
+        countdownText.text = fakeTime.ToString();
+
+        fakeTime++;
+
+
+        if (isCounting)
+        {
+            if (time > 0)
+            {
+
+                BPMText.text = string.Format("Average BPM: {0:#0.##}", (taps / (totalTime - time)) * 60f);
+
+                countdownText.text = string.Format("Time: {0:#0.##}", time);
+
+                time -= Time.deltaTime;
+
+            }
+            else
+            {
+                CountdownEnded();
+            }
+        }
+    }
+}
