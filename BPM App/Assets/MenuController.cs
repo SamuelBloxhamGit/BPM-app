@@ -1,4 +1,5 @@
 using RDG;
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -14,6 +15,12 @@ public class MenuController : MonoBehaviour
     float time = 0;
 
     bool isCounting = false;
+
+    [SerializeField]
+    Leaderboard leaderboard;
+
+    [SerializeField]
+    TMP_Text clockText;
 
     [SerializeField]
     TMP_Text countdownText;
@@ -45,7 +52,7 @@ public class MenuController : MonoBehaviour
     GameObject resetButton;
 
     [SerializeField]
-    GameObject infoScreen;
+    CanvasGroup infoScreen;
 
 
     private void Start()
@@ -65,7 +72,18 @@ public class MenuController : MonoBehaviour
 
     public void ToggleInfoScreen(bool screenEnable)
     {
-        infoScreen.SetActive(screenEnable);
+        if(screenEnable)
+        {
+            infoScreen.alpha = 1;
+            infoScreen.interactable = true;
+            infoScreen.blocksRaycasts = true;
+        }
+        else
+        {
+            infoScreen.alpha = 0;
+            infoScreen.interactable = false;
+            infoScreen.blocksRaycasts = false;
+        }
     }
 
     public void UpdateVibration()
@@ -137,12 +155,16 @@ public class MenuController : MonoBehaviour
 
         print(taps + " : " + totalTime);
 
+
         BPMText.text = string.Format("Average BPM: {0:#0.##}", ((taps / totalTime) * 60f));
+
+        leaderboard.AddEntry(DateTime.Now.ToString(), string.Format("BPM: {0:#0.##}", ((taps / totalTime) * 60f)));
 
         countdownText.text = "Time: 0";
         taps = 0;
 
         tapButtonText.text = "";
+
 
     }
 
@@ -169,7 +191,12 @@ public class MenuController : MonoBehaviour
         taps += increment;
         tapsText.text = "Taps: " + taps.ToString();
 
-        if (vibrationToggle.isOn) Vibration.Vibrate(20, 100);
+        if (vibrationToggle.isOn)
+        {
+            Vibration.Vibrate(20, 100);
+            //VibrateShort(20);
+            //Handheld.Vibrate();
+        }
     }
 
     int fakeTime = 0;
@@ -179,9 +206,13 @@ public class MenuController : MonoBehaviour
     {
 
 
-        countdownText.text = fakeTime.ToString();
+        //countdownText.text = fakeTime.ToString();
 
-        fakeTime++;
+        //fakeTime++;
+
+        string digital = DateTime.Now.ToString("HH:mm");
+
+        clockText.text = digital;
 
 
         if (isCounting)
@@ -202,4 +233,6 @@ public class MenuController : MonoBehaviour
             }
         }
     }
+
+
 }
