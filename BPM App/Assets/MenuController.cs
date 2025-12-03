@@ -6,6 +6,7 @@ using UnityEngine.UI;
 
 public class MenuController : MonoBehaviour
 {
+    static int dataType = 0;
 
 
     float taps = 0;
@@ -25,6 +26,8 @@ public class MenuController : MonoBehaviour
     [SerializeField]
     TMP_Text countdownText;
 
+    [SerializeField]
+    TMP_Text dataTypeText;
     [SerializeField]
     TMP_Text BPMText;
 
@@ -68,6 +71,25 @@ public class MenuController : MonoBehaviour
             default:
                 break;
         }
+    }
+
+    public void ChangeDataType(int type)
+    {
+        dataType = type;
+
+
+        string dataPrefix = "";
+
+        if (dataType == 0)
+        {
+            dataPrefix = "Average BPM: ";
+        }
+        else if (dataType == 1)
+        {
+            dataPrefix = "Resp Rate: ";
+        }
+
+        dataTypeText.text = dataPrefix;
     }
 
     public void ToggleInfoScreen(bool screenEnable)
@@ -156,9 +178,20 @@ public class MenuController : MonoBehaviour
         print(taps + " : " + totalTime);
 
 
-        BPMText.text = string.Format("Average BPM: {0:#0.##}", ((taps / totalTime) * 60f));
+        BPMText.text = string.Format("{0:#0.##}", ((taps / totalTime) * 60f));
 
-        leaderboard.AddEntry(DateTime.Now.ToString(), string.Format("BPM: {0:#0.##}", ((taps / totalTime) * 60f)));
+        string dataPrefix = "";
+
+        if(dataType == 0)
+        {
+            dataPrefix = "BPM";
+        }
+        else if(dataType == 1)
+        {
+            dataPrefix = "Resp Rate";
+        }
+
+        leaderboard.AddEntry(DateTime.Now.ToString(), string.Format("{1}: {0:#0.##}", ((taps / totalTime) * 60f), dataPrefix));
 
         countdownText.text = "Time: 0";
         taps = 0;
@@ -220,7 +253,7 @@ public class MenuController : MonoBehaviour
             if (time > 0)
             {
 
-                BPMText.text = string.Format("Average BPM: {0:#0.##}", (taps / (totalTime - time)) * 60f);
+                BPMText.text = string.Format("{0:#0.##}", (taps / (totalTime - time)) * 60f);
 
                 countdownText.text = string.Format("Time: {0:#0.##}", time);
 
